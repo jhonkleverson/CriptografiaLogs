@@ -1,15 +1,3 @@
-# =============================================================================
-# db.py — Sistema de Notas POJAREZ
-# Capa de acceso a datos: creación de tablas, CRUD completo, consultas.
-# CAMBIOS v2:
-#   - Tabla usuarios: username=email, campo salt, password=SHA256(salt+pass)
-#   - Nueva tabla administradores (id, nombre, apellido, email, documento)
-#   - Tabla docentes: agrega campo documento
-#   - Tabla materias: agrega fecha_parcial1/2/3, fecha_2t
-#   - Tabla notas: agrega campo nota_2t
-#   - Tabla logs_encadenados: agrega nota_2t_anterior y nota_2t_nueva
-# =============================================================================
-
 import sqlite3
 import hashlib
 import os
@@ -22,39 +10,27 @@ from models import (
 )
 
 DB_PATH = "pojarez.db"
-
-
-# ---------------------------------------------------------------------------
-# Utilidades internas
-# ---------------------------------------------------------------------------
+#Abre y retorna una conexión SQLite con soporte de claves foráneas.
 
 def _conectar() -> sqlite3.Connection:
-    """Abre y retorna una conexión SQLite con soporte de claves foráneas."""
     conn = sqlite3.connect(DB_PATH)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sqlite3.Row
     return conn
 
-
+#Genera un salt aleatorio de 16 bytes en hexadecimal
 def generar_salt() -> str:
-    """Genera un salt aleatorio de 16 bytes en hexadecimal."""
     return os.urandom(16).hex()
 
-
+#Calcula SHA-256(salt + password) y retorna el hexdigest
 def hash_password(salt: str, password: str) -> str:
-    """Calcula SHA-256(salt + password) y retorna el hexdigest."""
     return hashlib.sha256((salt + password).encode("utf-8")).hexdigest()
 
-
+#SHA-256 simple (usado solo para logs encadenados)
 def sha256(texto: str) -> str:
-    """SHA-256 simple (usado solo para logs encadenados)."""
     return hashlib.sha256(texto.encode("utf-8")).hexdigest()
 
-
-# ---------------------------------------------------------------------------
 # Inicialización de la base de datos
-# ---------------------------------------------------------------------------
-
 def inicializar_db() -> None:
     """
     Crea todas las tablas si no existen e inserta los datos de prueba
@@ -63,7 +39,7 @@ def inicializar_db() -> None:
     conn = _conectar()
     cur = conn.cursor()
 
-    # --- Tabla administradores ---
+    # Tabla administradores
     cur.execute("""
         CREATE TABLE IF NOT EXISTS administradores (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -74,7 +50,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla usuarios (username = email) ---
+    #Tabla usuarios (username = email)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS usuarios (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,7 +62,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla estudiantes ---
+    #Tabla estudiantes
     cur.execute("""
         CREATE TABLE IF NOT EXISTS estudiantes (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -97,7 +73,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla docentes (ahora incluye documento) ---
+    #Tabla docentes (ahora incluye documento)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS docentes (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -108,7 +84,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla materias (con fechas de evaluación) ---
+    #Tabla materias (con fechas de evaluación)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS materias (
             id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -122,7 +98,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla docente_materia (N:M) ---
+    #Tabla docente_materia (N:M)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS docente_materia (
             id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -132,7 +108,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla estudiante_materia (N:M) ---
+    # Tabla estudiante_materia (N:M)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS estudiante_materia (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -142,7 +118,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla notas (con nota_2t) ---
+    # Tabla notas (con nota_2t)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS notas (
             id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -158,7 +134,7 @@ def inicializar_db() -> None:
         )
     """)
 
-    # --- Tabla logs_encadenados (con nota_2t anterior/nueva) ---
+    #Tabla logs_encadenados (con nota_2t anterior/nueva)
     cur.execute("""
         CREATE TABLE IF NOT EXISTS logs_encadenados (
             id                  INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -183,7 +159,7 @@ def inicializar_db() -> None:
 
     conn.commit()
 
-    # --- Datos de prueba (solo si la tabla está vacía) ---
+    # Datos de prueba (solo si la tabla está vacía)
     cur.execute("SELECT COUNT(*) FROM usuarios")
     if cur.fetchone()[0] == 0:
         _insertar_datos_prueba(cur)
@@ -195,7 +171,7 @@ def inicializar_db() -> None:
 def _insertar_datos_prueba(cur: sqlite3.Cursor) -> None:
     """Inserta el administrador por defecto y usuarios de prueba."""
 
-    # 1. Administrador por defecto
+    # 1 Administrador por defecto
     cur.execute(
         "INSERT INTO administradores (nombre, apellido, email, documento) VALUES (?,?,?,?)",
         ("Admin", "POJAREZ", "admin@pojarez.edu", "12345678")
@@ -207,7 +183,7 @@ def _insertar_datos_prueba(cur: sqlite3.Cursor) -> None:
         ("admin@pojarez.edu", hash_password(salt, "12345678"), salt, "administrador", admin_id)
     )
 
-    # 2. Docente de prueba
+    # 2 Docente de prueba
     cur.execute(
         "INSERT INTO docentes (nombre, apellido, email, documento) VALUES (?,?,?,?)",
         ("Juan", "Pérez", "docente1@pojarez.edu", "11111111")
@@ -219,7 +195,7 @@ def _insertar_datos_prueba(cur: sqlite3.Cursor) -> None:
         ("docente1@pojarez.edu", hash_password(salt, "11111111"), salt, "docente", docente_id)
     )
 
-    # 3. Estudiante de prueba
+    # 3 Estudiante de prueba
     cur.execute(
         "INSERT INTO estudiantes (nombre, apellido, documento, email) VALUES (?,?,?,?)",
         ("María", "García", "22222222", "estudiante1@pojarez.edu")
@@ -231,7 +207,7 @@ def _insertar_datos_prueba(cur: sqlite3.Cursor) -> None:
         ("estudiante1@pojarez.edu", hash_password(salt, "22222222"), salt, "estudiante", est_id)
     )
 
-    # 4. Materia de prueba
+    # 4 Materia de prueba
     cur.execute(
         """INSERT INTO materias (nombre, codigo, descripcion,
            fecha_parcial1, fecha_parcial2, fecha_parcial3, fecha_2t)
@@ -249,10 +225,7 @@ def _insertar_datos_prueba(cur: sqlite3.Cursor) -> None:
         (est_id, mat_id)
     )
 
-
-# ===========================================================================
-# CRUD — Usuarios
-# ===========================================================================
+# CRUD de Usuarios
 
 def obtener_usuario_por_username(username: str) -> Optional[Usuario]:
     """Busca un usuario por email. Retorna None si no existe."""
@@ -302,9 +275,8 @@ def eliminar_usuario_por_persona(persona_id: int, rol: str) -> None:
         )
 
 
-# ===========================================================================
-# CRUD — Administradores
-# ===========================================================================
+# CRUDde Administradores
+
 
 def listar_administradores() -> List[Administrador]:
     """Retorna todos los administradores ordenados por apellido."""
@@ -372,9 +344,7 @@ def contar_administradores() -> int:
         ).fetchone()[0]
 
 
-# ===========================================================================
-# CRUD — Estudiantes
-# ===========================================================================
+# CRUD de Estudiantes
 
 def listar_estudiantes() -> List[Estudiante]:
     with _conectar() as conn:
@@ -449,10 +419,7 @@ def tiene_notas_estudiante(est_id: int) -> bool:
         ).fetchone()[0]
     return c > 0
 
-
-# ===========================================================================
-# CRUD — Docentes
-# ===========================================================================
+# CRUD de Docentes
 
 def listar_docentes() -> List[Docente]:
     with _conectar() as conn:
@@ -509,9 +476,9 @@ def eliminar_docente(doc_id: int) -> None:
         conn.execute("DELETE FROM docentes WHERE id=?", (doc_id,))
 
 
-# ===========================================================================
-# CRUD — Materias
-# ===========================================================================
+
+# CRUD de Materias
+
 
 def listar_materias() -> List[Materia]:
     with _conectar() as conn:
@@ -584,9 +551,9 @@ def eliminar_materia(mat_id: int) -> bool:
     return True
 
 
-# ===========================================================================
+
 # Asignaciones y relaciones
-# ===========================================================================
+
 
 def asignar_docente_materia(docente_id: int, materia_id: int) -> bool:
     try:
@@ -694,9 +661,8 @@ def nota_pertenece_a_docente(nota_id: int, docente_id: int) -> bool:
     return c > 0
 
 
-# ===========================================================================
-# CRUD — Notas
-# ===========================================================================
+
+# CRUD de Notas
 
 def listar_notas_admin() -> List[dict]:
     with _conectar() as conn:
@@ -802,9 +768,8 @@ def eliminar_nota_soft(nota_id: int) -> None:
         )
 
 
-# ===========================================================================
+
 # CRUD — Logs encadenados
-# ===========================================================================
 
 def insertar_log(log: LogEncadenado) -> None:
     """Inserta un registro de log en la tabla logs_encadenados."""

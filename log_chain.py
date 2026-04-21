@@ -1,9 +1,3 @@
-# =============================================================================
-# log_chain.py — Sistema de Notas POJAREZ
-# Núcleo de seguridad: logs encadenados SHA-256.
-# CAMBIOS v2: incluye nota_2t_anterior y nota_2t_nueva en el hash y en el log.
-# =============================================================================
-
 import hashlib
 from datetime import datetime
 from typing import Tuple, List

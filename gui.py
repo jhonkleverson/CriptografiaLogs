@@ -1,16 +1,3 @@
-# =============================================================================
-# gui.py — Sistema de Notas POJAREZ  v2
-# CAMBIOS v2:
-#   - Login usa email como usuario
-#   - Botón "Actualizar contraseña" en todos los paneles
-#   - Tab "Administradores" (CRUD) en PanelAdmin
-#   - Formulario Materia incluye 4 fechas opcionales
-#   - Formulario Nota muestra fechas de la materia seleccionada (solo lectura)
-#   - Lógica del 2T: promedio < 51 habilita campo nota_2t; una vez ingresado
-#     los parciales se bloquean y solo se puede editar nota_2t
-#   - Docentes requieren campo documento
-# =============================================================================
-
 import tkinter as tk
 from tkinter import ttk, messagebox
 
@@ -19,9 +6,7 @@ import db
 import log_chain
 
 
-# ---------------------------------------------------------------------------
 # Paleta de colores
-# ---------------------------------------------------------------------------
 COLOR_BG        = "#F0F4F8"
 COLOR_HEADER    = "#1A3C6E"
 COLOR_ACCENT    = "#2E7D32"
@@ -35,11 +20,7 @@ FONT_SUBTITLE   = ("Segoe UI", 11, "bold")
 FONT_NORMAL     = ("Segoe UI", 10)
 FONT_SMALL      = ("Segoe UI", 9)
 
-
-# ===========================================================================
 # Ventana de Login
-# ===========================================================================
-
 class VentanaLogin(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -102,9 +83,8 @@ class VentanaLogin(tk.Tk):
             PanelEstudiante().mainloop()
 
 
-# ===========================================================================
+
 # Utilidades compartidas
-# ===========================================================================
 
 def _crear_treeview(parent, columnas, anchos):
     frame = tk.Frame(parent)
@@ -183,10 +163,7 @@ def _entry_label(parent, label, show=None):
     return ent
 
 
-# ===========================================================================
 # Diálogo: Cambio de contraseña (todos los roles)
-# ===========================================================================
-
 class DialogoCambioPassword(tk.Toplevel):
     def __init__(self, parent):
         super().__init__(parent)
@@ -248,10 +225,7 @@ class DialogoCambioPassword(tk.Toplevel):
         messagebox.showinfo("Éxito", "✅ Contraseña actualizada correctamente.")
         self.destroy()
 
-
-# ===========================================================================
 # Diálogo: Administrador
-# ===========================================================================
 
 class DialogoAdministrador(tk.Toplevel):
     def __init__(self, parent, adm=None):
@@ -297,9 +271,7 @@ class DialogoAdministrador(tk.Toplevel):
         self.destroy()
 
 
-# ===========================================================================
 # Diálogo: Estudiante
-# ===========================================================================
 
 class DialogoEstudiante(tk.Toplevel):
     def __init__(self, parent, estudiante=None):
@@ -393,9 +365,7 @@ class DialogoDocente(tk.Toplevel):
         self.destroy()
 
 
-# ===========================================================================
 # Diálogo: Materia (con fechas opcionales)
-# ===========================================================================
 
 class DialogoMateria(tk.Toplevel):
     def __init__(self, parent, materia=None):
@@ -466,9 +436,7 @@ class DialogoMateria(tk.Toplevel):
         self.destroy()
 
 
-# ===========================================================================
 # Diálogo: Nota (con fechas de la materia y lógica 2T)
-# ===========================================================================
 
 class DialogoNota(tk.Toplevel):
     """
@@ -683,9 +651,7 @@ class DialogoNota(tk.Toplevel):
         self.destroy()
 
 
-# ===========================================================================
 # Encabezado compartido con botón "Actualizar contraseña"
-# ===========================================================================
 
 def _crear_encabezado(ventana, titulo, cerrar_sesion_cmd):
     """Crea la barra superior con título, usuario y botones."""
@@ -712,10 +678,7 @@ def _crear_encabezado(ventana, titulo, cerrar_sesion_cmd):
              ).pack(side="right", padx=6)
 
 
-# ===========================================================================
 # Panel del Administrador
-# ===========================================================================
-
 class PanelAdmin(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -760,9 +723,7 @@ class PanelAdmin(tk.Tk):
         self.destroy()
         VentanaLogin().mainloop()
 
-    # -----------------------------------------------------------------------
     # Tab: Administradores
-    # -----------------------------------------------------------------------
 
     def _construir_tab_administradores(self):
         tab = self._tab_administradores
@@ -837,9 +798,7 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito", "Administrador eliminado.")
         self._cargar_admins()
 
-    # -----------------------------------------------------------------------
     # Tab: Estudiantes
-    # -----------------------------------------------------------------------
 
     def _construir_tab_estudiantes(self):
         tab = self._tab_estudiantes
@@ -919,10 +878,8 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito", "Estudiante eliminado.")
         self._cargar_estudiantes()
 
-    # -----------------------------------------------------------------------
-    # Tab: Docentes
-    # -----------------------------------------------------------------------
 
+    # Tab: Docentes
     def _construir_tab_docentes(self):
         tab = self._tab_docentes
         _titulo_seccion(tab, "👨‍🏫 Gestión de Docentes")
@@ -997,10 +954,9 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito", "Docente eliminado.")
         self._cargar_docentes()
 
-    # -----------------------------------------------------------------------
-    # Tab: Materias
-    # -----------------------------------------------------------------------
 
+
+    # Tab: Materias
     def _construir_tab_materias(self):
         tab = self._tab_materias
         _titulo_seccion(tab, "📚 Gestión de Materias")
@@ -1080,10 +1036,9 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito", "Materia eliminada.")
         self._cargar_materias()
 
-    # -----------------------------------------------------------------------
-    # Tab: Asignaciones
-    # -----------------------------------------------------------------------
 
+
+    # Tab: Asignaciones
     def _construir_tab_asignaciones(self):
         tab = self._tab_asignaciones
         _titulo_seccion(tab, "🔗 Asignaciones Docente — Materia")
@@ -1152,10 +1107,9 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito","Asignación eliminada.")
         self._cargar_asignaciones()
 
-    # -----------------------------------------------------------------------
-    # Tab: Inscripciones
-    # -----------------------------------------------------------------------
 
+
+    # Tab: Inscripciones
     def _construir_tab_inscripciones(self):
         tab = self._tab_inscripciones
         _titulo_seccion(tab, "📋 Inscripciones Estudiante — Materia")
@@ -1223,10 +1177,9 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito","Inscripción eliminada.")
         self._cargar_inscripciones()
 
-    # -----------------------------------------------------------------------
-    # Tab: Notas (Admin)
-    # -----------------------------------------------------------------------
 
+
+    # Tab: Notas (Admin)
     def _construir_tab_notas(self):
         tab = self._tab_notas
         _titulo_seccion(tab, "📝 Gestión de Notas")
@@ -1327,10 +1280,8 @@ class PanelAdmin(tk.Tk):
         messagebox.showinfo("Éxito","Nota eliminada (soft-delete).")
         self._cargar_notas_admin()
 
-    # -----------------------------------------------------------------------
-    # Tab: Logs
-    # -----------------------------------------------------------------------
 
+    # Tab: Logs
     def _construir_tab_logs(self):
         tab = self._tab_logs
         _titulo_seccion(tab, "🔐 Logs Encadenados & Verificación de Integridad")
@@ -1392,9 +1343,8 @@ class PanelAdmin(tk.Tk):
                 "La cadena de logs ha sido ALTERADA.")
 
 
-# ===========================================================================
+
 # Panel del Docente
-# ===========================================================================
 
 class PanelDocente(tk.Tk):
     def __init__(self):
@@ -1535,10 +1485,7 @@ class PanelDocente(tk.Tk):
             messagebox.showerror("Error", str(exc))
 
 
-# ===========================================================================
 # Panel del Estudiante
-# ===========================================================================
-
 class PanelEstudiante(tk.Tk):
     def __init__(self):
         super().__init__()
@@ -1606,9 +1553,7 @@ class PanelEstudiante(tk.Tk):
             self._lbl_resumen.config(text="Sin notas registradas aún.")
 
 
-# ===========================================================================
 # Helper: construir fila de nota para Treeview (admin y docente)
-# ===========================================================================
 
 def _fila_nota(r: dict) -> tuple:
     """Construye la tupla de columnas para una fila de nota en el Treeview."""

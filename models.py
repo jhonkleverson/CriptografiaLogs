@@ -1,15 +1,7 @@
-# =============================================================================
-# models.py — Sistema de Notas POJAREZ
-# Define las estructuras de datos (modelos) usadas en todo el sistema.
-# =============================================================================
-
 from dataclasses import dataclass
 from typing import Optional
 
-
-# ---------------------------------------------------------------------------
-# Usuario del sistema
-# ---------------------------------------------------------------------------
+# Usuario del sistem
 @dataclass
 class Usuario:
     """Representa un usuario autenticable con rol asignado."""
@@ -21,9 +13,7 @@ class Usuario:
     persona_id: Optional[int] = None      # FK a administradores, docentes o estudiantes
 
 
-# ---------------------------------------------------------------------------
 # Administrador
-# ---------------------------------------------------------------------------
 @dataclass
 class Administrador:
     """Administrador del sistema (personal del área de sistemas)."""
@@ -33,10 +23,7 @@ class Administrador:
     email: str
     documento: str                        # Usado como contraseña inicial
 
-
-# ---------------------------------------------------------------------------
 # Personas
-# ---------------------------------------------------------------------------
 @dataclass
 class Estudiante:
     """Estudiante inscrito en la institución."""
@@ -54,28 +41,24 @@ class Docente:
     nombre: str
     apellido: str
     email: str
-    documento: str                        # Usado como contraseña inicial
+    documento: str                        
 
 
-# ---------------------------------------------------------------------------
 # Materias
-# ---------------------------------------------------------------------------
 @dataclass
 class Materia:
     """Materia académica con código único y fechas de evaluación opcionales."""
     id: Optional[int]
     nombre: str
-    codigo: str                           # Código único, ej. "MAT101"
+    codigo: str                           
     descripcion: str
-    fecha_parcial1: Optional[str] = None  # DATE ISO (YYYY-MM-DD), opcional
+    fecha_parcial1: Optional[str] = None 
     fecha_parcial2: Optional[str] = None
     fecha_parcial3: Optional[str] = None
-    fecha_2t: Optional[str] = None        # Fecha del segundo turno
+    fecha_2t: Optional[str] = None       
 
 
-# ---------------------------------------------------------------------------
 # Relaciones
-# ---------------------------------------------------------------------------
 @dataclass
 class DocenteMateria:
     """Asignación de un docente a una materia (N:M)."""
@@ -92,9 +75,8 @@ class EstudianteMateria:
     materia_id: int
 
 
-# ---------------------------------------------------------------------------
 # Notas
-# ---------------------------------------------------------------------------
+
 @dataclass
 class Nota:
     """
@@ -107,18 +89,17 @@ class Nota:
     id: Optional[int]
     estudiante_id: int
     materia_id: int
-    parcial1: float                       # 0 – 100
+    parcial1: float                    
     parcial2: float
     parcial3: float
-    fecha_registro: str                   # ISO-8601 automático
+    fecha_registro: str                   
     observacion: str = ""
-    activo: bool = True                   # False = eliminada lógicamente
-    nota_2t: Optional[float] = None       # NULL = no aplica; >= 0 = tiene 2T
+    activo: bool = True                 
+    nota_2t: Optional[float] = None     
 
 
-# ---------------------------------------------------------------------------
+
 # Log encadenado
-# ---------------------------------------------------------------------------
 @dataclass
 class LogEncadenado:
     """
@@ -128,18 +109,18 @@ class LogEncadenado:
     """
     id: Optional[int]
     timestamp: str
-    accion: str                           # 'CREAR' | 'MODIFICAR' | 'ELIMINAR'
+    accion: str                           # 'CREAR' 'MODIFICAR'  'ELIMINAR'
     id_nota: int
-    estudiante_info: str                  # "Nombre Apellido - DOC"
-    materia_info: str                     # "Nombre - CODIGO"
+    estudiante_info: str                  # "Nombre Apellido/ DOC"
+    materia_info: str                     # "Nombre / CODIGO"
     parcial1_anterior: Optional[float]
     parcial2_anterior: Optional[float]
     parcial3_anterior: Optional[float]
     parcial1_nuevo: Optional[float]
     parcial2_nuevo: Optional[float]
     parcial3_nuevo: Optional[float]
-    nota_2t_anterior: Optional[float]     # NUEVO: 2T antes de la operación
-    nota_2t_nueva: Optional[float]        # NUEVO: 2T después de la operación
+    nota_2t_anterior: Optional[float]     # NUEVO 2T antes de la operación
+    nota_2t_nueva: Optional[float]        # NUEVOs 2T después de la operación
     usuario: str
     hash_anterior: str                    # 64 ceros en el primer log
     hash_actual: str                      # SHA-256 calculado

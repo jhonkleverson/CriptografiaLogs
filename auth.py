@@ -1,15 +1,8 @@
-# =============================================================================
-# auth.py — Sistema de Notas POJAREZ
-# Autenticación con salt + SHA-256, control de acceso por rol.
-# CAMBIOS v2: login usa SHA256(salt+password), nuevo helper obtener_usuario_id()
-# =============================================================================
-
 from typing import Optional
 import db
 from models import Usuario
 
 _usuario_activo: Optional[Usuario] = None
-
 
 def usuario_activo() -> Optional[Usuario]:
     """Retorna el usuario actualmente autenticado, o None."""
@@ -45,9 +38,8 @@ def logout() -> None:
     _usuario_activo = None
 
 
-# ---------------------------------------------------------------------------
-# Helpers de rol
-# ---------------------------------------------------------------------------
+
+# Helpers (ayudantes) de rol
 
 def es_administrador() -> bool:
     return _usuario_activo is not None and _usuario_activo.rol == "administrador"
@@ -80,9 +72,7 @@ def obtener_usuario_id() -> Optional[int]:
     return _usuario_activo.id
 
 
-# ---------------------------------------------------------------------------
 # Permisos
-# ---------------------------------------------------------------------------
 
 def puede_gestionar_usuarios() -> bool:
     return es_administrador()
